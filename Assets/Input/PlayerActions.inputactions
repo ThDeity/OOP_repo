@@ -1,0 +1,57 @@
+{
+    "version": 1,
+    "name": "PlayerActions",
+    "maps": [
+        {
+            "name": "WalletActionsMap",
+            "id": "ba5fc2ca-c134-423d-92b6-c23fa6ef1f1a",
+            "actions": [
+                {
+                    "name": "SpendMoney",
+                    "type": "Button",
+                    "id": "446a8f3a-b588-4944-ba0e-e34ea6d893a1",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "AddMoney",
+                    "type": "Button",
+                    "id": "f0b3f8ea-c404-4590-b41e-cff2e7f1fd2c",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "e6952e01-6674-4c59-a2da-eb9079af1daf",
+                    "path": "<Keyboard>/q",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "SpendMoney",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "950e09fd-a1c8-4816-b6ce-6a4393a69137",
+                    "path": "<Keyboard>/e",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "AddMoney",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        }
+    ],
+    "controlSchemes": []
+}
