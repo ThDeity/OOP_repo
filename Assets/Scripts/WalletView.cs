@@ -8,7 +8,6 @@ public class WalletView : MonoBehaviour
     [SerializeField] private int _maxBalance;
 
     private Wallet _wallet;
-
     private PlayerActions _actions;
 
     public int Coins => _wallet.Balance;
@@ -46,6 +45,7 @@ public class WalletView : MonoBehaviour
     {
         try { _wallet.Add(1); }
         catch (Exception e) { Debug.Log(e.Message); }
+
         Debug.Log(_wallet);
     }
 
@@ -53,6 +53,7 @@ public class WalletView : MonoBehaviour
     {
         try { _wallet.Spend(1); }
         catch (Exception e) { Debug.Log(e.Message); }
+
         Debug.Log(_wallet);
     }
 }

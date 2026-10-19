@@ -7,27 +7,55 @@ public class Demo : MonoBehaviour
     {
         Debug.Log("===== «јƒјЌ»≈ 4: демонстраци€ защиты =====");
 
-        // --- создание объектов ---
-        Wallet wallet = new Wallet(100, 300, false);   // полный конструктор
-        Wallet second = new Wallet(50);                // упрощЄнный (START_COINS)
+        Wallet wallet = new Wallet(100, 300, false);
+        Wallet second = new Wallet(50);
 
-        Item sword = new Item("ћеч", 30, 2);
-        Item potion = new Item("«елье", 10, 5);
-        Item shield = new Item("ўит", 50, 1);
-        Item bow = new Item("Ћук", 25, 0);        // на витрине, но кончилс€
+        Shop shop = new Shop(new PercentDiscountPriceModifier(10));
 
-        Shop shop = new Shop();
+        Weapon sword = new Weapon(
+            "ћеч",
+            2,
+            new Price(30, CurrencyType.Coins),
+            Rarity.Common,
+            10,
+            new NoPriceModifier(),
+            new LimitedAvailability(1));
+
+        Consumable potion = new Consumable(
+            "«елье",
+            5,
+            new Price(10, CurrencyType.Coins),
+            Rarity.Common,
+            "Heal");
+
+        Upgrade shieldUpgrade = new Upgrade(
+            "”лучшение щита",
+            1,
+            new Price(50, CurrencyType.Coins),
+            Rarity.Rare,
+            "Shield",
+            new RarityMarkupPriceModifier());
+
+        Weapon premiumSword = new Weapon(
+            "ѕремиум-меч",
+            1,
+            new Price(100, CurrencyType.Premium),
+            Rarity.Epic,
+            50,
+            new RarityMarkupPriceModifier());
+
         shop.AddItem(sword);
         shop.AddItem(potion);
-        shop.AddItem(shield);
-        shop.AddItem(bow);
+        shop.AddItem(shieldUpgrade);
+        shop.AddItem(premiumSword);
 
         Debug.Log($" ошельков создано: {Wallet.WalletsCount}");
         Debug.Log($"START_COINS = {Wallet.START_COINS}");
-        Debug.Log($"—тоимость витрины: {shop.GetFullPrice()}");
+        Debug.Log($"—тоимость витрины (Coins): {shop.GetFullPrice(CurrencyType.Coins)}");
+        Debug.Log($"—тоимость витрины (Premium): {shop.GetFullPrice(CurrencyType.Premium)}");
 
-        // --- корректные операции ---
         Debug.Log("---  орректные операции ---");
+
         wallet.Add(50);
         Debug.Log($"ѕосле +50: {wallet}");
 
@@ -37,11 +65,14 @@ public class Demo : MonoBehaviour
         if (shop.BuyItem("«елье", wallet))
             Debug.Log($" уплено зелье. {wallet}, {potion}");
 
+        wallet.Add(new Price(200, CurrencyType.Premium));
+        if (shop.BuyItem("ѕремиум-меч", wallet))
+            Debug.Log($" уплен премиум-меч. {wallet}, {premiumSword}");
+
         Debug.Log("„то могу себе позволить:");
-        foreach (Item it in shop.WhatCanIBuy(wallet.Balance))
+        foreach (ShopItem it in shop.WhatCanIBuy(wallet))
             Debug.Log($"  -> {it}");
 
-        // --- некорректные попытки ---
         Debug.Log("--- Ќекорректные попытки ---");
 
         Try("ѕотратить больше, чем есть",
@@ -51,15 +82,26 @@ public class Demo : MonoBehaviour
             () => wallet.Add(-50), wallet);
 
         Try(" упить товар, которого нет на витрине",
-            () => {
+            () =>
+            {
                 if (!shop.BuyItem("јрбалет", wallet))
                     throw new InvalidOperationException("“овара нет на витрине");
             },
             wallet);
 
+        Try(" упить меч второй раз при лимите 1",
+            () =>
+            {
+                if (!shop.BuyItem("ћеч", wallet))
+                    throw new InvalidOperationException("Ћимит доступности исчерпан");
+            },
+            wallet);
+
         wallet.ChangeStatus(true);
+
         Try("ѕотратить из заблокированного кошелька",
             () => wallet.Spend(10), wallet);
+
         wallet.ChangeStatus(false);
 
         Debug.Log("===== ƒемонстраци€ завершена =====");
@@ -68,6 +110,7 @@ public class Demo : MonoBehaviour
     private void Try(string label, Action action, Wallet wallet)
     {
         string before = wallet.ToString();
+
         try
         {
             action();
@@ -79,25 +122,3 @@ public class Demo : MonoBehaviour
         }
     }
 }
-
-/*
- —ѕ»—ќ  ѕ–ј¬»Ћ (поле Ч правило Ч где провер€етс€)
-
- Wallet:
-   _maxBalance (readonly) Ч максимум > 0                          Ч Wallet(..) ctor
-   _balance               Ч не < 0 при создании                  Ч Wallet(..) ctor
-   _balance               Ч не > максимума при создании          Ч Wallet(..) ctor
-   _balance               Ч не уходит в минус при трате          Ч Wallet.Spend
-   _balance               Ч не превышает максимум при пополнении Ч Wallet.Add
-   amount                 Ч сумма любой операции > 0             Ч Wallet.Spend, Wallet.Add
-   _isBlocked             Ч при блокировке траты невозможны      Ч Wallet.Spend
-
- Item:
-   _name                  Ч непустое                             Ч Item(..) ctor
-   _price                 Ч > 0                                  Ч Item(..) ctor
-   _amount                Ч >= 0 при создании                    Ч Item(..) ctor
-   _amount                Ч не может стать < 0                   Ч Item.ChangeAmount
-
- Shop:
-   _items                 Ч наружу отдаЄтс€ только копи€         Ч Shop.GetItems
-*/

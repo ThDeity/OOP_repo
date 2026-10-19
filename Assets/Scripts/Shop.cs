@@ -1,57 +1,94 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 
 public class Shop
 {
-    private List<Item> _items = new List<Item>();
+    private readonly List<ShopItem> _items = new List<ShopItem>();
+    private readonly IPriceModifier _priceModifier;
 
-    public Item[] GetItems() {
-        Item[] copy = new Item[_items.Count];
+    public Shop(IPriceModifier priceModifier = null)
+    {
+        _priceModifier = priceModifier ?? new NoPriceModifier();
+    }
+
+    public ShopItem[] GetItems()
+    {
+        ShopItem[] copy = new ShopItem[_items.Count];
         _items.CopyTo(copy);
-
         return copy;
     }
 
-    public void AddItem(Item item) => _items.Add(item);
+    public void AddItem(ShopItem item)
+    {
+        if (item == null)
+            throw new ArgumentNullException(nameof(item));
+
+        _items.Add(item);
+    }
 
     public bool BuyItem(string itemName, Wallet wallet)
     {
         if (wallet == null)
             throw new ArgumentNullException(nameof(wallet));
 
-        Item item = GetItemByName(itemName);
+        ShopItem item = GetItemByName(itemName);
         if (item == null)
             return false;
-        if (item.Amount < 1)
-            return false;
 
-        wallet.Spend(item.Price);
-        item.ChangeAmount(-1);
-        return true;
+        Price finalPrice = GetFinalPrice(item);
+        return item.TryPurchase(wallet, finalPrice);
     }
 
-    public Item GetItemByName(string name)
+    public ShopItem GetItemByName(string name)
     {
-        Item item = null;
-        _items.ForEach(x => { if (x.Name == name) item = x; });
+        foreach (ShopItem item in _items)
+        {
+            if (item.Name == name)
+                return item;
+        }
 
-        return item;
+        return null;
     }
 
-    public int GetFullPrice()
+    public Price GetFinalPrice(ShopItem item)
+    {
+        if (item == null)
+            throw new ArgumentNullException(nameof(item));
+
+        Price afterItemRule = item.PriceRule.Apply(item, item.BasePrice);
+        return _priceModifier.Apply(item, afterItemRule);
+    }
+
+    public int GetFullPrice(CurrencyType currency = CurrencyType.Coins)
     {
         int sum = 0;
-        _items.ForEach(x => sum += x.Price * x.Amount);
+
+        foreach (ShopItem item in _items)
+        {
+            Price finalPrice = GetFinalPrice(item);
+
+            if (finalPrice.Currency == currency)
+                sum += finalPrice.Amount * item.Amount;
+        }
 
         return sum;
     }
 
-    public List<Item> WhatCanIBuy(int sum)
+    public List<ShopItem> WhatCanIBuy(Wallet wallet)
     {
-        List<Item> items = new List<Item>();
-        _items.ForEach(x => { if (x.Price < sum) items.Add(x); });
+        if (wallet == null)
+            throw new ArgumentNullException(nameof(wallet));
 
-        return items;
+        List<ShopItem> result = new List<ShopItem>();
+
+        foreach (ShopItem item in _items)
+        {
+            Price finalPrice = GetFinalPrice(item);
+
+            if (item.CanBuy(wallet, finalPrice))
+                result.Add(item);
+        }
+
+        return result;
     }
 }
