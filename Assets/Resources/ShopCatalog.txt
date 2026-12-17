@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "item_name": "Health Potion",
+      "cost": "120 coins",
+      "stock": 5,
+      "kind": "consumable",
+      "rarity": "Common",
+      "payload": "Heal 50"
+    },
+    {
+      "item_name": "Epic Rifle",
+      "cost": "1 250 coins",
+      "stock": 2,
+      "kind": "weapon",
+      "rarity": "Epic",
+      "payload": "35"
+    },
+    {
+      "item_name": "Fast Reload",
+      "cost": "400 premium",
+      "stock": 1,
+      "kind": "upgrade",
+      "rarity": "Rare",
+      "payload": "reload"
+    }
+  ]
+}
